@@ -1,0 +1,234 @@
+/* =====================================================================
+   CONTENTS
+   1. Basics            2. Scroll line       3. Navigation        4. Layout helpers
+   5. Reveal effect     6. Hero + search     7. Cards             8. Details pop-up
+   9. Responsive design (media queries at the bottom)
+
+   COLOURS USED
+   #050605 = page background (near black)      #0c0f0a = card background
+   #212a1c = thin borders / empty scroll line  #c6ff3a = lime accent (also rgba(198,255,58,...))
+   #eef3e4 = main text                         #94a287 = quieter text
+   ===================================================================== */
+
+
+/* ---------- Basics ---------- */
+
+:root {
+  --GG55pill: 999px;      /* corner radius that makes a fully rounded "pill" shape */
+  color-scheme: dark;     /* scrollbars in dark style */
+}
+
+* { box-sizing: border-box; }                 /* padding and border count inside an element's width */
+html { scroll-padding-top: 5rem; }            /* when jumping to a #link, stop 5rem early so the fixed menu does not cover it */
+
+body {
+  margin: 0;
+  background: #050605;
+  color: #eef3e4;
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* size/line-height then a list of fallback fonts */
+  overflow-x: hidden;                         /* stops a sideways scrollbar appearing */
+}
+
+/* headings and the logo use the Google font, with fallbacks*/
+h1, h2, h3, .GG55logo { font-family: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; line-height: 1.1; margin: 0; }
+
+a { color: #c6ff3a; }                 /* links use the accent colour */
+
+/* focus-visible = the outline shown ONLY when using the keyboard (Tab). Important for accessibility */
+:focus-visible { outline: 3px solid #c6ff3a; outline-offset: 3px; }
+
+/* sr-only = "screen reader only": hidden visually but still read aloud by screen readers */
+.GG55sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* smooth scrolling incase user didn't asked their device to reduce motion */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* --------Scroll bar to left side ---------*/
+/* ---------- Scroll progress line (the glowing line on the left) ---------- */
+
+/* the empty track: fixed to the screen edge, full height */
+.GG55stream { position: fixed; left: 8px; top: 0; bottom: 0; width: 2px; background: #212a1c; z-index: 15; }
+
+/* the lime fill: script.js sets its height from 0% to 100% as you scroll */
+.GG55stream i { position: absolute; left: 0; top: 0; width: 100%; height: 0; background: #c6ff3a; box-shadow: 0 0 14px 2px rgba(198,255,58,.7); }
+
+/* the glowing white dot at the bottom end of the fill (::after = an extra generated element) */
+.GG55stream i::after { content: ""; position: absolute; left: -4px; bottom: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 16px 6px #c6ff3a; }
+
+
+/* ---------- Navigation ---------- */
+
+/* the menu bar stays at the top of the screen (position: fixed); flex puts logo left and links right */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.25rem .9rem 2.25rem; }
+
+/* ----- keeping the logo and name side by side -------*/
+.GG55logo { display: flex; align-items: center; gap: 0.6rem; font-size: 1.35rem; font-weight: 700; text-decoration: none; color: #eef3e4; }
+
+/* the glowing circle next to the logo text */
+#GG55logoring { width: 24px; height: 24px; border: 2.5px solid #c6ff3a; border-radius: 50%; box-shadow: 0 0 14px rgba(198,255,58,.8); }
+
+/* MOBILE FIRST: menu links are hidden on phones (display:none) and shown from 40rem wide (see bottom of file) */
+nav ul { display: none; list-style: none; margin: 0; padding: 0; gap: 1.75rem; }
+nav ul a { text-decoration: none; color: #94a287; }
+nav ul a:hover { color: #eef3e4; }
+
+
+/* ---------- Layout helpers ---------- */
+
+/* GG55sec = my shared section style: centred, max 72rem wide, with padding (left is bigger to clear the scroll line) */
+.GG55sec { max-width: 72rem; margin: 0 auto; padding: 4rem 1.25rem 2rem 2.25rem; }
+
+/* clamp(min, ideal, max) = text size grows with the screen but never below 1rem or above 3rem */
+h2 { font-size: clamp(1rem, 5vw, 3rem); letter-spacing: -.025em; margin-bottom: 1rem; }
+
+/* ---------- Reveal effect ----------
+   Elements with GG55rv start blurred, faded and slightly lower, then settle into place.
+   It only applies when script.js has added the GG55js class to <html>,
+   so if JavaScript fails the page is still fully visible. */
+.GG55js .GG55rv {
+  opacity: 0;
+  filter: blur(16px);
+  transform: translateY(28px) scale(.97);
+  /* 0.9s smooth fade; var(--GG55d, 0s) = the delay, or 0s if no delay variable was set */
+  transition: opacity .9s cubic-bezier(.2,.7,.2,1) var(--GG55d, 0s),
+              filter .9s cubic-bezier(.2,.7,.2,1) var(--GG55d, 0s),
+              transform .9s cubic-bezier(.2,.7,.2,1) var(--GG55d, 0s);
+}
+
+/* script.js adds the class GG55in when the element scrolls into view = final, visible state */
+.GG55js .GG55rv.GG55in { opacity: 1; filter: none; transform: none; }
+
+/* people who asked for reduced motion see everything immediately with no animation */
+@media (prefers-reduced-motion: reduce) { .GG55js .GG55rv { opacity: 1; filter: none; transform: none; transition: none; } }
+
+
+/* ---------- Hero and glass search panel ---------- */
+
+/* hero: at least one full screen tall (svh = small viewport height, safe on phones), grid layout, soft lime glow behind */
+.GG55hero {
+  min-height: 100svh; display: grid; gap: 2.5rem; align-items: center; padding-top: 7rem;
+  background: radial-gradient(ellipse 50% 45% at 72% 45%, rgba(198,255,58,.16), transparent 70%);
+}
+.GG55hero h1 { font-size: clamp(1.5rem, 6.2vw, 4.6rem); letter-spacing: -.035em; margin-bottom: 1.25rem; }
+.GG55hero p { color: #94a287; font-size: 1.15rem; max-width: 32rem; margin: 0; }
+
+/* perspective gives the tilt a 3D look (used by script.js tilt effect) */
+#GG55tilt { perspective: 1100px; }
+
+/* frosted glass panel: semi-transparent gradient + backdrop-filter blur.
+   transform reads --GG55rx / --GG55ry, which script.js updates while the mouse moves */
+.GG55glass {
+  padding: 1.5rem; border-radius: 22px; border: 1px solid rgba(198,255,58,.28);
+  background: linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.02));
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);   /* -webkit- version for Safari */
+  box-shadow: 0 40px 90px rgba(198,255,58,.1), inset 0 1px 0 rgba(255,255,255,.14);
+  transform: rotateX(var(--GG55rx, 0deg)) rotateY(var(--GG55ry, 0deg)); transition: transform .25s ease-out;
+}
+
+/* the form stacks its items in one column with a gap */
+#GG55search-form { display: grid; gap: .75rem; }
+
+/* Shows / People toggle: a real radio group, styled as a pill */
+.GG55seg { border: 0; margin: 0; padding: 4px; display: inline-flex; width: fit-content; background: rgba(255,255,255,.08); border-radius: var(--GG55pill); }
+.GG55seg label { position: relative; cursor: pointer; }
+/* the real radio button is invisible but stretched over the label so it is still clickable and keyboard-usable */
+.GG55seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.GG55seg span { display: block; padding: .4rem 1.4rem; border-radius: var(--GG55pill); font-weight: 600; }
+/* the chosen option turns lime (input:checked + span = the span right after the checked radio) */
+.GG55seg input:checked + span { background: #c6ff3a; color: #0a0d06; }
+/* white outline when the hidden radio is focused with the keyboard */
+.GG55seg input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* the search box */
+input[type=search] { font: inherit; width: 100%; padding: .95rem 1.2rem; border-radius: var(--GG55pill); border: 2px solid #3a4630; background: rgba(0,0,0,.45); color: #eef3e4; }
+input[type=search]::placeholder { color: #8a9880; }
+/* on focus: lime border + glow instead of the default outline */
+input[type=search]:focus { border-color: #c6ff3a; outline: none; box-shadow: 0 0 0 3px rgba(198,255,58,.3); }
+
+/* all buttons inherit the page font and show a pointer cursor */
+button { font: inherit; cursor: pointer; border: 0; }
+.GG55btn { font-weight: 700; background: #c6ff3a; color: #0a0d06; padding: .9rem 1.6rem; border-radius: var(--GG55pill); }
+.GG55btn:hover { background: #d8ff6e; }
+
+/* the "Try ..." line and its example buttons */
+.GG55try { margin: 1.25rem 0 0; color: #94a287; }
+.GG55chip { background: rgba(255,255,255,.08); color: #eef3e4; padding: .3rem .9rem; border-radius: var(--GG55pill); margin: .2rem; }
+.GG55chip:hover { background: rgba(198,255,58,.2); }
+
+/* status message ("Searching…", "12 shows found"); min-height stops the page jumping when text appears */
+#GG55status { min-height: 2.5rem; padding-top: 1rem; padding-bottom: 0; color: #94a287; font-weight: 600; }
+/* script.js adds GG55error when something goes wrong = pink text */
+#GG55status.GG55error { color: #ff8a9d; }
+
+
+/* ---------- Cards ---------- */
+
+/* results grid: 2 columns on phones (becomes auto-fitting columns on bigger screens, see bottom) */
+.GG55grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; padding-top: 1rem; }
+
+/* "Highly rated" row: cards side by side, scrolls sideways; snap makes cards line up when you swipe */
+.GG55row { display: flex; gap: 1rem; overflow-x: auto; padding: .25rem .25rem 1rem; scroll-snap-type: x proximity; }
+.GG55row .GG55card { flex: 0 0 9.5rem; scroll-snap-align: start; }   /* every card is a fixed 9.5rem wide */
+
+/* one card (a <button> made by script.js, so it works with keyboard too) */
+.GG55card { position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; background: #0c0f0a; color: #eef3e4; border: 1px solid #212a1c; border-radius: 14px; overflow: hidden; font-weight: 400; }
+.GG55card:hover { border-color: #c6ff3a; box-shadow: 0 0 24px rgba(198,255,58,.25); }
+
+/* poster picture, or the grey "No image" box. aspect-ratio 2/3 keeps every poster the same shape */
+.GG55card img, .GG55card .GG55no-image { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: #151b11; display: grid; place-items: center; color: #94a287; font-size: .9rem; }
+
+/* the star rating pill in the top right corner of a card; ::before adds the ★ before the number */
+.GG55badge { position: absolute; top: .5rem; right: .5rem; background: rgba(5,6,5,.9); color: #fff; font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: var(--GG55pill); }
+.GG55badge::before { content: "★ "; color: #c6ff3a; }
+
+/* text under the poster: name on top, year/birth year below */
+.GG55card .GG55info { padding: .75rem .85rem 1rem; }
+.GG55card .GG55name { display: block; font: 700 1.05rem "Bricolage Grotesque", system-ui, sans-serif; margin-bottom: .15rem; }
+.GG55card .GG55meta { display: block; font-size: .875rem; color: #94a287; }
+
+/* small pill tags (genres) used inside the pop-up */
+.GG55chips { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+.GG55chips li { border: 1px solid #3a4630; border-radius: var(--GG55pill); padding: .4rem 1rem; background: rgba(255,255,255,.04); }
+
+
+/* ---------- Details dialog (the pop-up) ---------- */
+
+/* the poster image is layered under a dark gradient so text stays readable.
+   --GG55poster is set by script.js for each show/person */
+dialog {
+  width: min(48rem, calc(100% - 1.5rem)); max-height: 90vh;      /* min() = never wider than 48rem or the screen */
+  border: 1px solid rgba(198,255,58,.35); border-radius: 18px; padding: 1.5rem; color: #eef3e4;
+  background: linear-gradient(rgba(5,6,5,.88), rgba(5,6,5,.97)), var(--GG55poster, linear-gradient(#050605, #050605)) center/cover, #050605;
+}
+dialog::backdrop { background: rgba(0,0,0,.8); }                 /* the dark area behind the pop-up */
+
+#GG55close { float: right; padding: .45rem 1.1rem; border-radius: var(--GG55pill); background: rgba(255,255,255,.12); color: #eef3e4; font-weight: 600; }
+#GG55close:hover { background: rgba(198,255,58,.25); }
+
+/* inside the pop-up: poster and text stack on phones, sit side by side on bigger screens */
+.GG55detail { display: grid; gap: 1.25rem; clear: both; padding-top: .5rem; }
+.GG55detail img { width: 100%; max-width: 15rem; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.GG55detail h2 { margin: 0 0 .5rem; font-size: 2.1rem; }
+.GG55detail h3 { margin: 1.25rem 0 .25rem; color: #c6ff3a; }
+.GG55detail ul { padding-left: 1.25rem; margin: 0; }
+.GG55detail .GG55chips { justify-content: flex-start; margin: 0 0 1rem; }
+
+footer { text-align: center; color: #94a287; padding: 2rem 1rem 3rem; font-size: .9rem; }
+
+
+/* ---------- Responsive design (MOBILE FIRST) ----------
+   All the rules above are the phone layout. The media queries below ADD changes
+   only when the screen is at least that wide (min-width). 1rem = 16px, so 40rem = 640px. */
+
+/* tablets and up */
+@media (min-width: 40rem) {
+  nav ul { display: flex; }                                          /* show the menu links */
+  #GG55search-form { grid-template-columns: 1fr auto; }              /* search box and button side by side */
+  .GG55seg { grid-column: 1 / -1; }                                  /* the toggle spans the full first row */
+  .GG55grid { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }  /* as many 12rem+ columns as fit */
+  .GG55row .GG55card { flex-basis: 12rem; }                          /* bigger cards in the row */
+  .GG55detail { grid-template-columns: 15rem 1fr; align-items: start; }        /* poster left, text right */
+}
+
+/* desktops: hero text and search panel side by side (62rem = 992px) */
+@media (min-width: 62rem) { .GG55hero { grid-template-columns: 1fr 1.1fr; } }
