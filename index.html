@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Showfinder – search TV shows and actors/actress </title>
+  <meta name="description" content="Search TV shows and actors using the TVMaze API.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="GG55skip" href="#GG55results">Skip to results</a>
+
+  <div class="GG55stream" aria-hidden="true"><i id="GG55fill"></i></div>
+
+  <nav>
+    <a class="GG55logo" href="#GG55top"><span id="GG55logoring"></span>Showfinder</a>
+    <ul>
+      <li><a href="#GG55search">Search</a></li>
+      <li><a href="#GG55top-rated">Highly rated</a></li>
+    </ul>
+  </nav>
+
+  <main id="GG55top">
+    <header class="GG55sec GG55hero" id="GG55search">
+      <div class="GG55rv">
+        <h1>What are we watching tonight??</h1>
+        <p>Search any TV show or cast member. Live results powered by TVMaze.</p>
+      </div>
+
+      <div class="GG55rv" style="--GG55d:.15s" id="GG55tilt">
+        <div class="GG55glass" id="GG55glass">
+          <form id="GG55search-form" role="search">
+            <fieldset class="GG55seg">
+              <legend class="GG55sr-only">Search for</legend>
+              <label><input type="radio" name="GG55type" value="shows" checked><span>Shows</span></label>
+              <label><input type="radio" name="GG55type" value="people"><span>People</span></label>
+            </fieldset>
+
+            <label for="GG55query" class="GG55sr-only">Search term</label>
+            <input id="GG55query" name="GG55query" type="search" placeholder="Search a show or actor" required autocomplete="off">
+            <button class="GG55btn" type="submit">Search</button>
+          </form>
+
+          <p class="GG55try">Try
+            <button type="button" class="GG55chip" data-gg55q="Breaking Bad" data-gg55type="shows">Breaking Bad</button>
+            <button type="button" class="GG55chip" data-gg55q="Stranger Things" data-gg55type="shows">Stranger Things</button>
+            <button type="button" class="GG55chip" data-gg55q="Bryan Cranston" data-gg55type="people">Bryan Cranston</button>
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <p id="GG55status" class="GG55sec" role="status" aria-live="polite"></p>
+
+    <section id="GG55results" class="GG55sec GG55grid" aria-label="Search results" tabindex="-1"></section>
+
+    <section class="GG55sec" id="GG55top-rated" aria-labelledby="GG55tr-title">
+      <h2 id="GG55tr-title" class="GG55rv">Highly rated picks</h2>
+      <div id="GG55featured-row" class="GG55row"></div>
+    </section>
+  </main>
+
+  <dialog id="GG55details" aria-label="Details">
+    <button id="GG55close" type="button">Close</button>
+    <div id="GG55details-body"></div>
+  </dialog>
+
+  <footer>Data from <a href="https://www.tvmaze.com/api">TVMaze</a>.</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
